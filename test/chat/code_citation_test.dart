@@ -334,6 +334,37 @@ void main() {}
         expect(find.byIcon(Codicons.chevronDown), findsNothing);
         expect(find.byIcon(Codicons.copy), findsOneWidget);
       });
+
+      testWidgets('("${fence}") paints its copy backdrop only on hover '
+          '(issue #1630)', (tester) async {
+        await pumpMarkdown(tester, '```$fence\nsame: 45 bytes\n```');
+        final backdrop = find.byKey(const Key('plainCopyButtonBackdrop'));
+        expect(backdrop, findsOneWidget);
+
+        DecoratedBox backdropAtRest() => tester.widget(backdrop);
+        Color backdropColor() =>
+            (backdropAtRest().decoration as BoxDecoration).color!;
+
+        // At rest the backdrop must not cover the code (issue #1630).
+        final card = find.byType(MarkdownCodeBlock);
+        final outside = tester.getBottomLeft(card) + const Offset(0, 20);
+        final gesture = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        addTearDown(gesture.removePointer);
+        await gesture.addPointer(location: outside);
+        await tester.pump();
+        expect(backdropColor(), Colors.transparent);
+
+        final inside = tester.getTopLeft(card) + const Offset(20, 10);
+        await gesture.moveTo(inside);
+        await tester.pump();
+        expect(backdropColor(), isNot(Colors.transparent));
+
+        await gesture.moveTo(outside);
+        await tester.pump();
+        expect(backdropColor(), Colors.transparent);
+      });
     }
 
     for (final fence in ['', 'text', 'json']) {

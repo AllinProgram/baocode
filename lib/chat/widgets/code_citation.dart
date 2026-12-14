@@ -482,13 +482,18 @@ class _CodeCardState extends State<_CodeCard> with SidewaysWrap {
                       top: 5,
                       right: 6,
                       child: DecoratedBox(
+                        key: const Key('plainCopyButtonBackdrop'),
                         decoration: BoxDecoration(
-                          // Opaque, to hide the text under it: the card's
-                          // color is often a see-through one.
-                          color: Color.alphaBlend(
-                            background,
-                            colors['editor.background'],
-                          ),
+                          // Only paint the backdrop with the button: at rest
+                          // it would be a permanent opaque square over the
+                          // code, which the button no longer covers when the
+                          // card is narrow (issue #1630).
+                          color: _hovered || _copied
+                              ? Color.alphaBlend(
+                                  background,
+                                  colors['editor.background'],
+                                )
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: _copyButton(context),
